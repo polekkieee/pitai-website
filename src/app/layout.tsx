@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://pitai.sampolak.nl";
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  metadataBase: new URL(siteUrl),
   title: "PitAI — AI race engineer for F1 25 · Join the beta",
   description:
     "PitAI is an AI race engineer for F1 25, in development: a calm phone dash with a strategy verdict backed by deterministic maths and guardrails. Join the beta list.",
