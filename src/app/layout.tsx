@@ -6,9 +6,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: "PitAI — your AI race engineer for F1 25",
+  title: "PitAI — AI race engineer for F1 25 · Join the beta",
   description:
-    "PitAI turns your phone into a calm race-engineer dash for F1 25: a clear strategy verdict, relative gaps, tyres and fuel, with deterministic guardrails so the advice can never be impossible.",
+    "PitAI is an AI race engineer for F1 25, in development: a calm phone dash with a strategy verdict backed by deterministic maths and guardrails. Join the beta list.",
   keywords: [
     "F1 25",
     "race engineer",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PitAI — your AI race engineer for F1 25",
     description:
-      "A calm phone dash with a strategy verdict you can trust: deterministic maths, AI judgement, guardrails against impossible advice.",
+      "In development: a calm engineer dash with a strategy verdict you can trust. Join the beta list.",
     type: "website",
     siteName: "PitAI",
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PitAI — your AI race engineer for F1 25",
     description:
-      "A calm phone dash with a strategy verdict you can trust: deterministic maths, AI judgement, guardrails against impossible advice.",
+      "In development: a calm engineer dash with a strategy verdict you can trust. Join the beta list.",
   },
   robots: { index: true, follow: true },
 };

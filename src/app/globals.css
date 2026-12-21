@@ -86,3 +86,20 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Ambient glow behind the hero, pure decoration */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 420px at 82% -6%, rgba(45, 212, 191, 0.13), transparent 65%),
+    radial-gradient(560px 380px at -8% 32%, rgba(45, 212, 191, 0.06), transparent 65%);
+  z-index: -1;
+}
+
+input[type="range"] {
+  cursor: pointer;
+  height: 1.5rem;
+}
