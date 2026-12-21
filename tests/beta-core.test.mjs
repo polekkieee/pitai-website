@@ -75,8 +75,10 @@ test("already-subscribed counts as success, no welcome email", async () => {
 
 test("welcome email only when sender configured", async () => {
   const urls = [];
-  const fetchFn = async (url) => {
+  const bodies = [];
+  const fetchFn = async (url, init) => {
     urls.push(url);
+    bodies.push(JSON.parse(init.body));
     return { ok: true, status: 200, text: async () => "{}" };
   };
   const r = await subscribeToBeta(
@@ -89,6 +91,11 @@ test("welcome email only when sender configured", async () => {
     "https://api.resend.com/audiences/aud/contacts",
     "https://api.resend.com/emails",
   ]);
+  // Welcome mail ships subject + HTML + plain-text parts.
+  assert.equal(bodies[1].subject, "You're on the PitAI beta list");
+  assert.match(bodies[1].html, /Copy that/);
+  assert.match(bodies[1].text, /COPY THAT/);
+  assert.doesNotMatch(bodies[1].html, /RESEND_UNSUBSCRIBE_URL/);
 });
 
 test("Resend failure is a 502, not success", async () => {

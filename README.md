@@ -10,7 +10,7 @@ Animated telemetry hero, an interactive quali RUN? calculator demo,
 scroll-triggered visuals — all respecting `prefers-reduced-motion`.
 No analytics, no tracking.
 
-Live: https://pitai-website.vercel.app (pushes to `main` auto-deploy)
+Live: https://pitai.sampolak.nl (pushes to `main` auto-deploy)
 
 ## Local development
 
@@ -41,20 +41,56 @@ To activate:
 
 1. In [Resend](https://resend.com/audiences), create an **Audience**
    (e.g. "PitAI beta") and copy its ID.
-2. In [Resend API keys](https://resend.com/api-keys), create an API
-   key with sending access.
+2. In [Resend API keys](https://resend.com/api-keys), create a
+   dedicated API key with full access (adding contacts to an
+   audience needs more than sending access).
 3. In Vercel (project `pitai-website` → Settings → Environment
    Variables), set:
    - `RESEND_API_KEY` — the API key
    - `RESEND_AUDIENCE_ID` — the audience ID
-   - `RESEND_FROM_EMAIL` — optional welcome-email sender, requires a
-     verified domain in Resend, e.g. `PitAI <beta@yourdomain.com>`
+   - `RESEND_FROM_EMAIL` — welcome-email sender on the verified
+     domain, e.g. `PitAI <beta@pitai.sampolak.nl>`
 4. Redeploy (Vercel → Deployments → ⋯ → Redeploy, or push any commit).
 
 Signups then appear under Resend → Audiences → PitAI beta. The route
 validates emails server-side, has a honeypot field and a basic
 in-memory rate limit (5 attempts / 10 min / IP, per serverless
 instance).
+
+## Email templates
+
+`src/lib/email-templates.mjs` holds the Resend templates — dark
+motorsport design matching the site, table layout with inline CSS,
+no images, plain-text part always included:
+
+- `welcomeEmail()` — transactional, sent automatically on signup
+  (wired into `src/lib/beta-core.mjs`). No unsubscribe placeholder.
+- `betaLaunchEmail({ ctaUrl, version })` — for the beta-open
+  announcement as a Resend Broadcast.
+- `devUpdateEmail({ headline, intro, bullets })` — short update
+  broadcast. Keep these rare; the list was promised no newsletter.
+
+Preview any of them by opening `emails/preview-welcome.html`,
+`emails/preview-beta-launch.html` or `emails/preview-dev-update.html`
+in a browser. Regenerate after editing the templates:
+
+```sh
+node -e "import('./src/lib/email-templates.mjs').then(async m => { const fs = await import('node:fs'); fs.writeFileSync('emails/preview-welcome.html', m.welcomeEmail().html); fs.writeFileSync('emails/preview-beta-launch.html', m.betaLaunchEmail().html); })"
+```
+
+To send the beta-launch mail: Resend → Broadcasts → Create, pick the
+PitAI beta audience, paste the HTML from
+`emails/preview-beta-launch.html` into the editor (or use the
+template function's output), set the subject to "The PitAI beta is
+open" and the sender to `PitAI <beta@pitai.sampolak.nl>`. The footer
+contains `{{{RESEND_UNSUBSCRIBE_URL}}}`, which Resend replaces with
+a per-contact unsubscribe link — do not remove it, and never put it
+in the transactional welcome mail.
+
+Deliverability notes: links only ever point to pitai.sampolak.nl,
+there are no images or shorteners, and subject lines stay honest.
+If mail lands in spam, check the domain's DKIM/SPF/DMARC status in
+Resend first — authentication beats template tweaks.
 
 ## Deploy on Vercel
 
@@ -75,6 +111,8 @@ set `NEXT_PUBLIC_SITE_URL` to the production URL (see
   chart, circuit line, reveal wrapper
 - `src/app/api/beta/route.ts` — signup endpoint (thin wrapper)
 - `src/lib/beta-core.mjs` — testable signup logic
+- `src/lib/email-templates.mjs` — Resend email templates
+- `emails/` — browser previews of the email templates
 - `src/app/layout.tsx` — SEO/Open Graph metadata
 - `src/app/opengraph-image.tsx` — generated social card
 

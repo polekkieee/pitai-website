@@ -2,6 +2,8 @@
 // with plain `node --test` (see tests/beta-core.test.mjs).
 // The Next.js route in src/app/api/beta/route.ts is a thin wrapper.
 
+import { welcomeEmail } from "./email-templates.mjs";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function validateSignup(input) {
@@ -86,16 +88,7 @@ export async function subscribeToBeta(signup, env, fetchFn) {
         body: JSON.stringify({
           from: env.fromEmail,
           to: [signup.email],
-          subject: "You're on the PitAI beta list",
-          text: [
-            "You're in.",
-            "",
-            "PitAI is an AI race engineer for F1 25, currently in development.",
-            "When the beta opens, you'll get one email with everything you need to run it.",
-            "No spam, no newsletter — just that.",
-            "",
-            "— PitAI",
-          ].join("\n"),
+          ...welcomeEmail(),
         }),
       });
     } catch {
