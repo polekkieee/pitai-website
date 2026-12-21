@@ -26,6 +26,7 @@ function speedAt(t: number): number {
 export default function TelemetryHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [callIndex, setCallIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState(-1);
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
@@ -38,10 +39,12 @@ export default function TelemetryHero() {
 
   useEffect(() => {
     if (reduced) return;
-    const id = window.setInterval(
-      () => setCallIndex((i) => (i + 1) % CALLS.length),
-      3400,
-    );
+    const id = window.setInterval(() => {
+      setCallIndex((i) => {
+        setPrevIndex(i);
+        return (i + 1) % CALLS.length;
+      });
+    }, 3400);
     return () => window.clearInterval(id);
   }, [reduced]);
 
@@ -185,19 +188,25 @@ export default function TelemetryHero() {
       <div className="border-t border-line px-4 py-3">
         <p className="font-mono text-[11px] tracking-widest text-fog">ENGINEER</p>
         <div className="relative mt-1 h-7 overflow-hidden" aria-hidden="true">
-          {CALLS.map((call, i) => (
-            <p
-              key={call}
-              className={`absolute inset-0 font-mono text-base font-bold tracking-wide text-paper transition-all duration-500 sm:text-lg ${
-                i === callIndex
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
-            >
-              <span className="mr-2 text-teal-glow">▸</span>
-              {call}
-            </p>
-          ))}
+          {CALLS.map((call, i) => {
+            // Sequential fade: the outgoing call leaves first, the
+            // incoming one waits, so two calls never overlap unreadably.
+            const state =
+              i === callIndex
+                ? "translate-y-0 opacity-100 transition-all delay-200 duration-300"
+                : i === prevIndex
+                  ? "-translate-y-2 opacity-0 transition-all duration-150"
+                  : "translate-y-3 opacity-0";
+            return (
+              <p
+                key={call}
+                className={`absolute inset-0 font-mono text-base font-bold tracking-wide text-paper sm:text-lg ${state}`}
+              >
+                <span className="mr-2 text-teal-glow">▸</span>
+                {call}
+              </p>
+            );
+          })}
         </div>
         <p className="sr-only">
           Example engineer calls: {CALLS.join("; ")}.
