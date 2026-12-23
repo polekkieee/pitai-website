@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/umami";
 
 // Simplified demo of the real quali run-timing calculator, with assumed
 // constants. The app measures these per circuit from your own stops.
@@ -13,6 +14,15 @@ const COOL_LAP = 100; // s, alternative: cool the tyres, then push
 export default function QualiDemo() {
   const [timeToFlag, setTimeToFlag] = useState(300);
   const [pitLane, setPitLane] = useState(22);
+  const interacted = useRef(false);
+
+  // One event per visit, not one per slider tick.
+  function markInteracted() {
+    if (!interacted.current) {
+      interacted.current = true;
+      trackEvent("quali-demo-interactie");
+    }
+  }
 
   const { slack, zone, call, alternative } = useMemo(() => {
     const needed = REST_OF_IN_LAP + pitLane + GARAGE + OUT_LAP + MARGIN;
@@ -92,7 +102,7 @@ export default function QualiDemo() {
             max={600}
             step={5}
             value={timeToFlag}
-            onChange={(e) => setTimeToFlag(Number(e.target.value))}
+            onChange={(e) => { markInteracted(); setTimeToFlag(Number(e.target.value)); }}
             className="mt-2 w-full accent-teal-300"
           />
         </div>
@@ -108,7 +118,7 @@ export default function QualiDemo() {
             max={36}
             step={1}
             value={pitLane}
-            onChange={(e) => setPitLane(Number(e.target.value))}
+            onChange={(e) => { markInteracted(); setPitLane(Number(e.target.value)); }}
             className="mt-2 w-full accent-teal-300"
           />
         </div>

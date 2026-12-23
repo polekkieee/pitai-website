@@ -8,7 +8,7 @@ radical calm.
 Built with Next.js (App Router), TypeScript and Tailwind CSS v4.
 Animated telemetry hero, an interactive quali RUN? calculator demo,
 scroll-triggered visuals — all respecting `prefers-reduced-motion`.
-No analytics, no tracking.
+Analytics: Umami (privacy-friendly, no cookies).
 
 Live: https://pitai.sampolak.nl (pushes to `main` auto-deploy)
 
@@ -91,6 +91,26 @@ Deliverability notes: links only ever point to pitai.sampolak.nl,
 there are no images or shorteners, and subject lines stay honest.
 If mail lands in spam, check the domain's DKIM/SPF/DMARC status in
 Resend first — authentication beats template tweaks.
+
+## Analytics (Umami)
+
+Umami tracks pageviews and a few events: `beta-signup` (with
+`location`: hero/footer), `beta-signup-error`, `cta-klik`,
+`nav-klik`, `github-klik` and `quali-demo-interactie`. No email
+addresses or other PII ever go into an event.
+
+The tracker loads through our own domain: `/stats/script.js` rewrites
+to Umami Cloud, and events post to `/stats/api/send`, a route handler
+that forwards the visitor IP so geolocation shows the visitor, not
+Vercel. The website ID for pitai.sampolak.nl is the default in
+`src/app/layout.tsx` (it is not a secret; it sits in public HTML), so
+tracking works out of the box after deploy. Override with
+`NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel to point at another Umami
+website, or set it empty locally to disable tracking.
+
+Check it live: open the Umami dashboard, pick the pitai.sampolak.nl
+website, and watch Realtime while visiting the site — your visit and
+any beta-signup/CTA events appear within seconds.
 
 ## Deploy on Vercel
 

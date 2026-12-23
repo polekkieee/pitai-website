@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { trackEvent } from "@/lib/umami";
 
 type State =
   | { kind: "idle" }
@@ -8,7 +9,13 @@ type State =
   | { kind: "success"; already: boolean }
   | { kind: "error"; message: string };
 
-export default function BetaForm({ compact = false }: { compact?: boolean }) {
+export default function BetaForm({
+  compact = false,
+  location = "hero",
+}: {
+  compact?: boolean;
+  location?: "hero" | "footer";
+}) {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -30,14 +37,21 @@ export default function BetaForm({ compact = false }: { compact?: boolean }) {
         error?: string;
       };
       if (res.ok && data.ok) {
+        // No email address in the event, ever.
+        trackEvent("beta-signup", {
+          location,
+          already: Boolean(data.alreadySubscribed),
+        });
         setState({ kind: "success", already: Boolean(data.alreadySubscribed) });
       } else {
+        trackEvent("beta-signup-error", { location, status: res.status });
         setState({
           kind: "error",
           message: data.error ?? "Something went wrong. Try again in a minute.",
         });
       }
     } catch {
+      trackEvent("beta-signup-error", { location, status: 0 });
       setState({
         kind: "error",
         message: "Could not reach the signup service. Try again in a minute.",

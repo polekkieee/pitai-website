@@ -145,11 +145,13 @@ export default function Home() {
           PitAI
         </p>
         <nav aria-label="Page" className="flex items-center gap-5 font-mono text-xs tracking-widest text-fog">
-          <a href="#features" className="hidden hover:text-paper sm:inline">FEATURES</a>
-          <a href="#demo" className="hidden hover:text-paper sm:inline">DEMO</a>
-          <a href="#roadmap" className="hidden hover:text-paper sm:inline">ROADMAP</a>
+          <a href="#features" data-umami-event="nav-klik" data-umami-event-locatie="features" className="hidden hover:text-paper sm:inline">FEATURES</a>
+          <a href="#demo" data-umami-event="nav-klik" data-umami-event-locatie="demo" className="hidden hover:text-paper sm:inline">DEMO</a>
+          <a href="#roadmap" data-umami-event="nav-klik" data-umami-event-locatie="roadmap" className="hidden hover:text-paper sm:inline">ROADMAP</a>
           <a
             href="#beta"
+            data-umami-event="cta-klik"
+            data-umami-event-locatie="nav"
             className="rounded-lg bg-teal-glow px-4 py-2 font-bold text-ink transition-transform hover:-translate-y-0.5"
           >
             JOIN THE BETA
@@ -175,7 +177,7 @@ export default function Home() {
             never be impossible. Join the beta list and be there when it opens.
           </p>
           <div id="beta" className="mt-7 max-w-lg scroll-mt-24">
-            <BetaForm />
+            <BetaForm location="hero" />
           </div>
         </div>
         <div className="rise">
@@ -343,7 +345,7 @@ export default function Home() {
               email and you'll hear it first — one message, when it matters.
             </p>
             <div className="mx-auto mt-8 max-w-lg text-left">
-              <BetaForm />
+              <BetaForm location="footer" />
             </div>
           </div>
         </Reveal>
@@ -354,6 +356,8 @@ export default function Home() {
           PitAI — an AI race engineer for F1 25, in development.{" "}
           <a
             href="https://github.com/polekkieee/f1-strategy-app"
+            data-umami-event="github-klik"
+            data-umami-event-locatie="footer"
             className="underline decoration-line underline-offset-4 hover:text-paper"
           >
             Built in the open on GitHub
